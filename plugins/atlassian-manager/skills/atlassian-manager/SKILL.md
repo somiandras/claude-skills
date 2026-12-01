@@ -87,6 +87,7 @@ jira-api whoami                            # Your account ID (for "assign to me"
 jira-api find-user "Andras Somi"           # Resolve a name/email to account ID(s)
 jira-api update DA-1234 --assignee me       # Assign to the token owner (you)
 jira-api update DA-1234 --assignee "jane@example.com"  # Name/email → resolved to account ID
+jira-api update DA-1234 --unassign         # Clear the assignee (an empty --assignee is an error)
 
 # Comments
 jira-api comment DA-1234 "Comment text"

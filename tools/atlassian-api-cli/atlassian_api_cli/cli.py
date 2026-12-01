@@ -198,6 +198,12 @@ def _resolve_assignee(jira: JiraAPI, value: str) -> str:
     Accepts a raw account ID (passed through), ``me``/``@me`` for the token
     owner, or a display-name / email that must match exactly one user.
     """
+    if not value.strip():
+        console.print(
+            "[red]--assignee needs a value. "
+            "To clear the assignee, use `jira-api update <key> --unassign`.[/red]"
+        )
+        raise typer.Exit(1)
     if value.lower() in ("me", "@me"):
         return jira.myself().account_id
     if _ACCOUNT_ID_RE.match(value):
@@ -818,12 +824,18 @@ def jira_update_issue(
             "--assignee", "-a", help="Assignee: account ID, 'me', name, or email"
         ),
     ] = None,
+    unassign: Annotated[
+        bool, typer.Option("--unassign", help="Clear the assignee")
+    ] = False,
     priority: Annotated[
         str | None,
         typer.Option("--priority", "-p", help="Priority name (e.g., High, Medium)"),
     ] = None,
 ) -> None:
     """Update an existing issue's fields."""
+    if unassign and assignee is not None:
+        console.print("[red]Use either --assignee or --unassign, not both.[/red]")
+        raise typer.Exit(1)
     fields: dict[str, Any] = {}
     new_description = _description_text(description, description_file)
     jira = _jira(_resolve_prefix(get_project_key(issue_key)))
@@ -836,12 +848,15 @@ def jira_update_issue(
         fields["labels"] = [lbl.strip() for lbl in labels.split(",") if lbl.strip()]
     if assignee is not None:
         fields["assignee"] = {"accountId": _resolve_assignee(jira, assignee)}
+    if unassign:
+        # Jira clears a user field when it is set to null.
+        fields["assignee"] = None
     if priority is not None:
         fields["priority"] = {"name": priority}
 
     if not fields:
         console.print(
-            "[yellow]No fields to update. Use --summary, --description(-file), --labels, --assignee, or --priority.[/yellow]"
+            "[yellow]No fields to update. Use --summary, --description(-file), --labels, --assignee, --unassign, or --priority.[/yellow]"
         )
         raise typer.Exit(1)
 
