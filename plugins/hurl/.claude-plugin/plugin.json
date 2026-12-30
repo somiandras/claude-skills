@@ -1,0 +1,8 @@
+{
+  "name": "hurl",
+  "version": "0.1.0",
+  "description": "Conventions for HTTP requests and API tests with Hurl: variable and secret syntax, file layout, credential handling and assert rules. Requires the hurl CLI.",
+  "author": {
+    "name": "András Somi"
+  }
+}

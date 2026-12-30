@@ -34,6 +34,13 @@
       "version": "0.1.0",
       "source": "./plugins/docker-guard",
       "category": "productivity"
+    },
+    {
+      "name": "hurl",
+      "description": "Conventions for HTTP requests and API tests with Hurl: variable and secret syntax, file layout, credential handling and assert rules. Requires the hurl CLI.",
+      "version": "0.1.0",
+      "source": "./plugins/hurl",
+      "category": "productivity"
     }
   ]
 }
