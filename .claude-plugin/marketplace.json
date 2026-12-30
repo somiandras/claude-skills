@@ -10,15 +10,22 @@
     {
       "name": "code-review",
       "description": "Review a PR or branch diff using 6 parallel specialized reviewers (logic, style, tests, security, logging, frontend) and a strict final filter that drops pedantic findings.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./plugins/code-review",
       "category": "productivity"
     },
     {
       "name": "atlassian-manager",
       "description": "Manage Jira issues and Bitbucket pull requests via the jira-api/bitbucket-api CLIs (config-driven, multi-org). Requires the atlassian-api-cli tool.",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "source": "./plugins/atlassian-manager",
+      "category": "productivity"
+    },
+    {
+      "name": "dev-flow",
+      "description": "Plan and build a piece of work in any repo: brainstorm a product spec, turn it into a checked implementation design and a kata epic, then run the build to one PR. Requires the kata CLI and the code-review plugin.",
+      "version": "0.1.0",
+      "source": "./plugins/dev-flow",
       "category": "productivity"
     }
   ]

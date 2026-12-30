@@ -34,7 +34,7 @@ atlassian-api config path     # print the config file location
 
 The config holds one or more **orgs** (Atlassian site + Bitbucket workspace),
 each with its projects and repos. Commands auto-route to an org by JIRA ticket
-prefix (`DA-123`) or Bitbucket repo slug; `--org` overrides, and `default_org`
+prefix (`ABC-123`) or Bitbucket repo slug; `--org` overrides, and `default_org`
 covers commands with no prefix/slug.
 
 ## Usage

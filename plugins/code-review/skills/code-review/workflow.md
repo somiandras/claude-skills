@@ -4,9 +4,9 @@
 
 Parse the user's input to determine what to review:
 
-- **PR reference** (e.g., "PR #42 in pipeline", a URL): Use the project's skill/CLI to fetch the PR diff. Check CLAUDE.md for whether to use `bitbucket-api`, `gh`, etc.
+- **PR reference** (e.g., "PR #42 in example-repo", a URL): Use the project's skill/CLI to fetch the PR diff. Check CLAUDE.md for whether to use `bitbucket-api`, `gh`, etc.
 - **Branch comparison** (e.g., "this branch vs develop"): Use `git diff <base>...<head>`.
-- **JIRA ticket** (e.g., "DA-1234"): Look up the associated branch/PR.
+- **JIRA ticket** (e.g., "ABC-1234"): Look up the associated branch/PR.
 - **Current changes** (no specific ref): Use `git diff HEAD`.
 
 If the diff is empty, stop and tell the user.
