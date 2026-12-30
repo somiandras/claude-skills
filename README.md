@@ -12,6 +12,7 @@ without per-project drift.
 | `atlassian-manager` | Manage Jira issues and Bitbucket pull requests via the jira-api/bitbucket-api CLIs (config-driven, multi-org). Requires the atlassian-api-cli tool. |
 | `dev-flow` | Plan and build a piece of work in any repo: product spec, implementation design, kata epic, then a build to one PR. Requires the kata CLI and the `code-review` plugin. |
 | `docker-guard` | Launch a background session that coordinates the Docker Desktop work of parallel Claude sessions on one Mac and keeps the Docker disk free. |
+| `hurl` | Conventions for HTTP requests and API tests with [Hurl](https://hurl.dev): variable and secret syntax, file layout, credential handling and assert rules. Requires the hurl CLI. |
 
 ### dev-flow
 
@@ -102,6 +103,7 @@ plugins/
       findings-filter.md            # final gate over all reviewers' findings
   dev-flow/                         # same layout: three skills, four build agents
   docker-guard/                     # one skill with its scripts, one agent
+  hurl/                             # one skill, SKILL.md only
 ```
 
 The `code-review` skill auto-triggers when the user asks to review a PR / branch / diff
