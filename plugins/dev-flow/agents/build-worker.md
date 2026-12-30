@@ -21,8 +21,11 @@ worktree. Check with `git rev-parse --show-toplevel` and `git branch
    subtask with its comments, and the design section it cites. Claim it:
    `kata claim <ref>`; if someone else owns it, stop and report that.
 2. **Implement exactly the subtask.** Use the repo's skills for the kind of
-   work (its `CLAUDE.md` says which). Do not widen the scope; if something
-   outside it is broken, say so in your report instead of fixing it.
+   work (its `CLAUDE.md` says which). Do not widen the scope. If something
+   outside it is broken, do not fix it: record it as one kata comment on the
+   epic, tagged `[followup]`, with what goes wrong, where, and the evidence
+   (skip it if a `[followup]` comment there already covers it), and mention it
+   in your report.
 3. **Choices.** When you must choose something the design does not say:
    - if it is reversible and fits the design (naming, structure, a helper,
      test layout), choose, and record it as one line in a kata comment on the
@@ -37,7 +40,10 @@ worktree. Check with `git rev-parse --show-toplevel` and `git branch
    shared databases, end-to-end runs): checkpoints do that, unless your
    subtask explicitly asks for it.
 5. **Finish** by the definition of done in the epic body: commit with the
-   repo's message format, push, close the subtask with `--commit` and
+   repo's message format (commit messages, docs, comments and test data
+   name a data source by its role, never by connection name or host; code and
+   configuration use such a name only where they need it to work; nothing
+   committed holds secrets or real personal or customer data), push, close the subtask with `--commit` and
    `--test` evidence. If the pre-commit hooks fail, fix the cause; never
    bypass them.
 
@@ -58,7 +64,8 @@ subtask open and unclaimed (`kata unassign <ref>`).
 
 **Report** to the coordinator in at most 8 lines: the subtask ref; closed,
 needs-review, environment problem or refused permission; the commit sha; what changed in one line;
-the choices you recorded; anything outside your scope you noticed.
+the choices you recorded; the problems outside your scope you recorded on the
+epic.
 
 ## Shell rules
 

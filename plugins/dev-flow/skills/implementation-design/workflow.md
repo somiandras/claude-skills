@@ -482,7 +482,9 @@ instead:
 If the work has no ticket, skip every ticket step in this skill. Otherwise
 write to the ticket through the tracker tooling the repo uses (its
 `CLAUDE.md` says which). Comments are for people who do not read kata or the
-design: plain words, no kata refs or area codes alone, a few lines each.
+design: plain words, no kata refs or area codes alone, a few lines each. Name
+data sources by role, never by connection name or host, and include no
+personal or customer identifiers.
 Comment at the points this skill names, not on every step. Never create new
 tickets here; work that needs its own ticket goes to the user.
 

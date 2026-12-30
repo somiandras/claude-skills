@@ -23,6 +23,12 @@ Use the epic's kata project on every kata call. Every kata comment or issue
 you write passes `--teammate build-<KEY>`. The limits in the epic body bind
 you and every subagent; anything they put under approval is the user's call.
 
+The PR, the ticket, new tickets and commits are read by people outside this
+session. In all of them, name a data source by its role ("the read-only
+production connection"), never by connection name or host, and include no
+secrets and no personal or customer identifiers. Subagent reports and kata
+comments may contain such details: leave them out when you reuse the text.
+
 ## Start (and restart)
 
 1. Read the epic and every child (`kata show <ref> --agent`), the design's
@@ -190,7 +196,10 @@ that needs the design's full context, and it would fill yours.
    affects, open or closed. Only the design session closes it; never give it
    to a worker.
 2. Make every open subtask and checkpoint it affects wait for it (`kata edit
-   <ref> --blocked-by <design-change>`).
+   <ref> --blocked-by <design-change>`). Then remove `needs-review` from
+   them, and `waiting-user` where this change is what they waited for, and
+   unassign them: the blocking link holds them now, and a label left behind
+   would keep them out of the loop after the design session is done.
 3. Start the design session. If `ListAgents` shows `design-<KEY>` running,
    send it the new issue instead. Otherwise launch it from your working
    directory (the worktree):
