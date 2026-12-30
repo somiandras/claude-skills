@@ -20,6 +20,13 @@
       "version": "0.1.11",
       "source": "./plugins/atlassian-manager",
       "category": "productivity"
+    },
+    {
+      "name": "dev-flow",
+      "description": "Plan and build a piece of work in any repo: brainstorm a product spec, turn it into a checked implementation design and a kata epic, then run the build to one PR. Requires the kata CLI and the code-review plugin.",
+      "version": "0.1.0",
+      "source": "./plugins/dev-flow",
+      "category": "productivity"
     }
   ]
 }

@@ -10,6 +10,23 @@ without per-project drift.
 |--------|--------------|
 | `code-review` | Review a PR or branch diff using 6 parallel specialized reviewers (logic, style, tests, security, logging, frontend) and a strict final filter that drops pedantic findings. |
 | `atlassian-manager` | Manage Jira issues and Bitbucket pull requests via the jira-api/bitbucket-api CLIs (config-driven, multi-org). Requires the atlassian-api-cli tool. |
+| `dev-flow` | Plan and build a piece of work in any repo: product spec, implementation design, kata epic, then a build to one PR. Requires the kata CLI and the `code-review` plugin. |
+
+### dev-flow
+
+| Step | Command | Result |
+|------|---------|--------|
+| 1 | `/dev-flow:brainstorming <idea>` | An approved product spec |
+| 2 | `/dev-flow:implementation-design <spec path or ticket key>` | A committed design, a feature branch with its worktree, and a kata epic |
+| 3 | `/dev-flow:start-build <epic or ticket key>` | A background build that ends in one PR |
+
+Each repo it is used in needs a kata project (`kata init`) and a `CLAUDE.md`
+that says where product specs go, how branches and worktrees are created, which
+checks to run and how PRs are opened. The skills ask for whatever is missing.
+
+The `brainstorming` skill is adapted from
+[superpowers](https://github.com/obra/superpowers) by Jesse Vincent, under the MIT
+license in `plugins/dev-flow/skills/brainstorming/LICENSE`.
 
 ## Local install (laptop)
 
@@ -59,9 +76,10 @@ plugins/
       logging-reviewer.md
       frontend-reviewer.md
       findings-filter.md            # final gate over all reviewers' findings
+  dev-flow/                         # same layout: three skills, four build agents
 ```
 
-The skill auto-triggers when the user asks to review a PR / branch / diff
+The `code-review` skill auto-triggers when the user asks to review a PR / branch / diff
 (via the description match in SKILL.md), and is also explicitly invocable as
 `/code-review:code-review <args>`.
 

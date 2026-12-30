@@ -35,6 +35,8 @@ This repo uses **kata** (not JIRA — JIRA is Collective-only). The workspace is
 - Workflow procedure goes in `workflow.md`, not SKILL.md. SKILL.md just points at it.
 - Reviewer agents have a strict scope (see each agent's "What NOT to Flag" section) — don't blur boundaries between them.
 - The orchestrator runs reviewers strictly in parallel via a single message with multiple Agent tool calls. Never make this sequential.
+- `dev-flow` stays repo-agnostic: no personal names, absolute paths or repo-specific commands. Its skills read those from the target repo's `CLAUDE.md`. kata is a stated requirement.
+- References between a plugin's own skills and agents use the plugin prefix (`/dev-flow:start-build`, `dev-flow:build-worker`), including in `claude --bg` commands.
 - When a workflow needs to write multi-line content (PR comments, etc.), write to a temp file and pass via `--content-file`. Never use heredocs (`$(cat <<'EOF' ...)`) — they trigger security approval prompts in the harness.
 
 ## Local install / update
