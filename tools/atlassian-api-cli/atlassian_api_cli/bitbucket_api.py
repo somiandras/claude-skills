@@ -11,8 +11,8 @@ Usage:
     from atlassian_api_cli import BitbucketAPI
 
     bb = BitbucketAPI()
-    prs = bb.list_pull_requests("data-importer")
-    bb.create_pull_request("data-importer", "feature/foo", "main", "Add feature")
+    prs = bb.list_pull_requests("example-repo")
+    bb.create_pull_request("example-repo", "feature/foo", "main", "Add feature")
 """
 
 import os
@@ -133,7 +133,7 @@ class BitbucketAPI:
         """List pull requests for a repository.
 
         Args:
-            repo_slug: Repository slug (e.g., "data-importer").
+            repo_slug: Repository slug (e.g., "example-repo").
             state: PR state filter (OPEN, MERGED, DECLINED, SUPERSEDED).
             limit: Maximum number of results.
 

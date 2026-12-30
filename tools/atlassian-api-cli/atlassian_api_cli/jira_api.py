@@ -15,8 +15,8 @@ Usage:
     from atlassian_api_cli import JiraAPI
 
     jira = JiraAPI()
-    issue = jira.get_issue("DA-1234")
-    jira.transition_issue("DA-1234", "21")  # To In Progress
+    issue = jira.get_issue("ABC-1234")
+    jira.transition_issue("ABC-1234", "21")  # To In Progress
 """
 
 import os
@@ -28,7 +28,7 @@ from pydantic import BaseModel
 
 
 def get_project_key(issue_key: str) -> str:
-    """Extract project key from issue key (e.g., 'DA-1234' → 'DA')."""
+    """Extract project key from issue key (e.g., 'ABC-1234' → 'ABC')."""
     return issue_key.split("-")[0].upper()
 
 
@@ -209,7 +209,7 @@ class JiraAPI:
         """Fetch issue details.
 
         Args:
-            issue_key: Issue key (e.g., "DA-1234")
+            issue_key: Issue key (e.g., "ABC-1234")
             fields: Comma-separated field names to fetch. None for default fields.
 
         Returns:
@@ -368,7 +368,7 @@ class JiraAPI:
         """Create a new issue.
 
         Args:
-            project_key: Project key (e.g., "DA").
+            project_key: Project key (e.g., "ABC").
             issue_type: Issue type name (Task, Bug, Epic, etc.).
             summary: Issue summary/title.
             description: Issue description (Markdown).
@@ -594,7 +594,7 @@ class JiraAPI:
         """Get all versions for a project.
 
         Args:
-            project_key: Project key (e.g., "DA").
+            project_key: Project key (e.g., "ABC").
 
         Returns:
             List of JiraVersion objects.
@@ -630,7 +630,7 @@ class JiraAPI:
         """Create a new version/release.
 
         Args:
-            project_key: Project key (e.g., "DA").
+            project_key: Project key (e.g., "ABC").
             project_id: Numeric project ID for the same project (from config).
             name: Version name (e.g., "2026-02-10").
             release_date: Release date in YYYY-MM-DD format.
@@ -784,7 +784,7 @@ class JiraAPI:
         """Set the sprint for an issue.
 
         Args:
-            issue_key: Issue key (e.g., "DA-1234").
+            issue_key: Issue key (e.g., "ABC-1234").
             sprint_id: Sprint ID (integer).
         """
         self._client.update_issue_field(

@@ -228,7 +228,7 @@ def _resolve_assignee(jira: JiraAPI, value: str) -> str:
 
 @jira_app.command("get")
 def jira_get_issue(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     raw: Annotated[bool, typer.Option("--raw", "-r", help="Output raw JSON")] = False,
 ) -> None:
     """Get Jira issue details."""
@@ -334,7 +334,7 @@ def _print_attachments_table(attachments: list[JiraAttachment]) -> None:
 
 @jira_app.command("attachments")
 def jira_list_attachments(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     raw: Annotated[bool, typer.Option("--raw", "-r", help="Output raw JSON")] = False,
 ) -> None:
     """List attachments on a Jira issue."""
@@ -358,7 +358,7 @@ def jira_list_attachments(
 
 @jira_app.command("download-attachment")
 def jira_download_attachment(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     filename: Annotated[
         str | None,
         typer.Argument(help="Filename to download (omit to list available)"),
@@ -434,7 +434,7 @@ def jira_search(
 
 @jira_app.command("transition")
 def jira_transition(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     status: Annotated[
         str,
         typer.Argument(help="Target status: todo, in_progress, in_review, done"),
@@ -466,7 +466,7 @@ def jira_transition(
 
 @jira_app.command("transitions")
 def jira_list_transitions(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
 ) -> None:
     """List available transitions for an issue."""
     jira = _jira(_resolve_prefix(get_project_key(issue_key)))
@@ -485,7 +485,7 @@ def jira_list_transitions(
 
 @jira_app.command("comment")
 def jira_add_comment(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     body: Annotated[str, typer.Argument(help="Comment body")],
 ) -> None:
     """Add a comment to a Jira issue."""
@@ -496,7 +496,7 @@ def jira_add_comment(
 
 @jira_app.command("comments")
 def jira_list_comments(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     raw: Annotated[bool, typer.Option("--raw", "-r", help="Output raw JSON")] = False,
 ) -> None:
     """List comments on a Jira issue."""
@@ -529,7 +529,7 @@ def jira_list_comments(
 
 @jira_app.command("link")
 def jira_create_link(
-    outward_issue: Annotated[str, typer.Argument(help="Outward issue key (e.g., DA-1234 'blocks' DA-5678)")],
+    outward_issue: Annotated[str, typer.Argument(help="Outward issue key (e.g., ABC-1234 'blocks' ABC-5678)")],
     link_type: Annotated[str, typer.Argument(help="Link type name (e.g., Blocks, Relates, Duplicate)")],
     inward_issue: Annotated[str, typer.Argument(help="Inward issue key")],
     comment: Annotated[str | None, typer.Option("--comment", "-c", help="Optional comment added with the link")] = None,
@@ -576,7 +576,7 @@ def jira_list_link_types(
 
 @jira_app.command("versions")
 def jira_list_versions(
-    project: Annotated[str, typer.Argument(help="Project key (e.g., DA)")],
+    project: Annotated[str, typer.Argument(help="Project key (e.g., ABC)")],
     raw: Annotated[bool, typer.Option("--raw", "-r", help="Output raw JSON")] = False,
 ) -> None:
     """List versions/releases for a project."""
@@ -645,7 +645,7 @@ def jira_release_version(
 
 @jira_app.command("set-fix-version")
 def jira_set_fix_version(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     version: Annotated[str, typer.Argument(help="Version name or ID")],
     add: Annotated[
         bool,
@@ -719,7 +719,7 @@ def jira_active_sprint(
 
 @jira_app.command("set-sprint")
 def jira_set_sprint(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     sprint_id: Annotated[
         int | None,
         typer.Argument(help="Sprint ID (omit for active sprint)"),
@@ -798,7 +798,7 @@ def jira_create_issue(
 
 @jira_app.command("update")
 def jira_update_issue(
-    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., DA-1234)")],
+    issue_key: Annotated[str, typer.Argument(help="Issue key (e.g., ABC-1234)")],
     summary: Annotated[
         str | None, typer.Option("--summary", "-s", help="New summary/title")
     ] = None,
