@@ -50,7 +50,7 @@ repo slug; `--org <name>` overrides, and `default_org` covers commands with no
 prefix/slug (e.g. `search`, `link-types`, `release-version`).
 
 The config maps each ticket prefix to its repo and destination branch, for example
-`ABC-*` ↔ `example-repo` (dest `main`). A repo slug can differ from the local folder
+`ABC-*` ↔ `example-repo` (dest `master`). A repo slug can differ from the local folder
 name: take slugs from `config show` or the `CLAUDE.md` that applies to the session.
 `ABC`, `XYZ`, `example-repo` and `other-repo` below are placeholders.
 
