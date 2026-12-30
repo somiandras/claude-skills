@@ -1,0 +1,28 @@
+{
+  "name": "docker-guard",
+  "version": "0.1.0",
+  "description": "Launch a background session that coordinates the Docker Desktop work of parallel Claude sessions on one Mac: it decides which builds, stack-ups and test runs go now, diagnoses stalls, and keeps the Docker disk free.",
+  "author": {
+    "name": "András Somi"
+  },
+  "userConfig": {
+    "workspace": {
+      "type": "string",
+      "title": "Workspace folder",
+      "description": "Absolute path of the folder that holds your git repos. Used to tell which ticket worktrees still exist. Leave empty to keep everything deleted worktrees left in Docker.",
+      "default": ""
+    },
+    "ticket_prefixes": {
+      "type": "string",
+      "title": "Ticket prefixes",
+      "description": "Comma-separated ticket key prefixes that your worktrees and Compose projects start with, e.g. proj,ops for PROJ-123 and OPS-45. Set together with the workspace folder.",
+      "default": ""
+    },
+    "required_repos": {
+      "type": "string",
+      "title": "Required repos",
+      "description": "Optional. Comma-separated folder names of repos that must be found in the workspace, or the cleanup refuses to run. Protects live data when the workspace is incomplete.",
+      "default": ""
+    }
+  }
+}

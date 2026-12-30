@@ -11,6 +11,7 @@ without per-project drift.
 | `code-review` | Review a PR or branch diff using 6 parallel specialized reviewers (logic, style, tests, security, logging, frontend) and a strict final filter that drops pedantic findings. |
 | `atlassian-manager` | Manage Jira issues and Bitbucket pull requests via the jira-api/bitbucket-api CLIs (config-driven, multi-org). Requires the atlassian-api-cli tool. |
 | `dev-flow` | Plan and build a piece of work in any repo: product spec, implementation design, kata epic, then a build to one PR. Requires the kata CLI and the `code-review` plugin. |
+| `docker-guard` | Launch a background session that coordinates the Docker Desktop work of parallel Claude sessions on one Mac and keeps the Docker disk free. |
 
 ### dev-flow
 
@@ -27,6 +28,29 @@ checks to run and how PRs are opened. The skills ask for whatever is missing.
 The `brainstorming` skill is adapted from
 [superpowers](https://github.com/obra/superpowers) by Jesse Vincent, under the MIT
 license in `plugins/dev-flow/skills/brainstorming/LICENSE`.
+
+### docker-guard
+
+`/docker-guard:docker-guard [notes]` starts the background session `docker-guard`. Other
+sessions message it before an image build, a stack-up or a test run and wait
+for its go.
+
+It removes unnamed unused volumes, day-old untagged images and week-old build
+cache without asking. To let it also remove what deleted ticket worktrees left
+behind, set its options at install:
+
+```bash
+claude plugin install docker-guard@somiandras-skills \
+  --config workspace=/path/to/repos \
+  --config ticket_prefixes=proj,ops \
+  --config required_repos=api,web
+```
+
+| Option | Meaning |
+|--------|---------|
+| `workspace` | Folder that holds the git repos |
+| `ticket_prefixes` | Ticket key prefixes that worktrees and Compose projects start with |
+| `required_repos` | Optional: repos that must be found in the workspace, or the cleanup refuses to run |
 
 ## Local install (laptop)
 
@@ -77,6 +101,7 @@ plugins/
       frontend-reviewer.md
       findings-filter.md            # final gate over all reviewers' findings
   dev-flow/                         # same layout: three skills, four build agents
+  docker-guard/                     # one skill with its scripts, one agent
 ```
 
 The `code-review` skill auto-triggers when the user asks to review a PR / branch / diff
