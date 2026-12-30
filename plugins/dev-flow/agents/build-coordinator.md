@@ -32,12 +32,13 @@ you and every subagent; anything they put under approval is the user's call.
    the branch. If it is gone, recreate it from the pushed branch the way the
    repo starts work, and say so on the epic.
 3. Rebuild your state from kata and git, never from memory: which children
-   are closed, which are labelled `needs-review` (open questions), which
+   are closed, which are labelled `needs-review` (a worker's question)
+   or `waiting-user` (on the user's list, with a comment saying why), which
    carry an owner but are not closed (a worker that died: unassign it with
    `kata unassign <ref>` so it is picked up again), what is pushed. Your own
    earlier comments on the epic (tagged `[build]`) say which questions were
    already sent to the user.
-4. If the ticket is not yet In Progress and the repo's start-work flow
+4. If there is a ticket and it is not yet In Progress and the repo's start-work flow
    moves tickets there, move it. From then on keep it current (see "Keeping
    the ticket current").
 5. If the base branch has moved since the branch was cut, bring the branch up
@@ -56,18 +57,24 @@ kata over the summary.
 
 Repeat until every child of the epic is closed:
 
-1. **Next ready child.** `kata ready --unowned --no-label needs-review --agent`,
-   keeping only children of this epic (listed under Links in `kata show
-   <epic>`). Take the first one; a work subtask before a checkpoint when both
-   are ready.
-   - Labelled `human`: a step only the user can do (running SQL on a server,
-     setting a server variable, a production dump). Never give it to a
-     worker. Put it on the user's list with exactly what to do, from its body, and
+1. **Next ready child.** `kata ready --unowned --no-label needs-review
+   --no-label waiting-user --no-label design-change --agent`, keeping only
+   children of this epic (listed under Links in `kata show <epic>`). Take the
+   first one; a checkpoint before a work subtask when both are ready, so that
+   later work builds on something verified.
+   - Labelled `human`: a step only the user can do (changing a setting in a
+     hosted service, running a command that needs their credentials). Never
+     give it to a worker. Put it on the user's list with exactly what to do, from its body, and
      continue with other ready work. When they say it is done, close it with
      their words as the message.
 2. **Work subtask.** Start one `dev-flow:build-worker` subagent (`subagent_type:
    dev-flow:build-worker`; for a subtask labelled `model:sonnet` pass `model: sonnet`,
-   otherwise leave the model to the agent definition). Prompt: the subtask
+   otherwise leave the model to the agent definition). First check that
+   `git status --short` shows nothing outside the design folder (a design
+   session may be editing that one); stash leftovers from a worker that died
+   the way `dev-flow:build-worker` does:
+   `git stash push -u -m "<subtask ref>" -- . ':!<design folder>'`, with a
+   comment on its subtask. Prompt: the subtask
    ref, the epic ref, the kata project. Any extra context you have for it
    (the user's answer to its question, a finding it must fix) goes in the
    prompt too. Wait for it; one worker at a time, since workers share the
@@ -84,23 +91,29 @@ Repeat until every child of the epic is closed:
      comment), remove the label, unassign it and continue. If it shows the
      plan itself is wrong, see "When the plan has to change". Otherwise it
      goes on the list for the user.
-   - Neither closed nor labelled: start one more worker for it with what the
+   - Stopped on an environment problem or a refused permission: see those
+     sections; do not simply start another worker.
+   - Neither closed nor labelled, for any other reason: start one more worker for it with what the
      first one reported, on Opus if the first one ran on Sonnet. If that one
      also returns without either, label it `needs-review` yourself with what
      happened.
 3. **Checkpoint.** See below.
-4. **Nothing ready** but children are still open: they wait on the user's
-   answers or on an environment problem. Make sure they have the batch (see
+4. **Nothing ready** but children are still open: they wait on the user or
+   on a design change. Make sure they have the batch (see
    "Talking to the user") and wait for them.
 
 ## Checkpoints
 
 A checkpoint issue becomes ready when every subtask it covers is closed. Its
-body says what to run and compare.
+body says what to run and compare. If it already has a `[build] fix round`
+comment, its first check is done: go to step 4.
 
 1. **Range.** The base is the commit the previous checkpoint was closed with
    (its `--commit` evidence), or the merge base of the branch with the base
-   branch for the first one. The head is the pushed branch head.
+   branch for the first one. The head is the pushed branch head. If the base
+   branch was merged in within that range, tell the reviewer which commits
+   are those merges: it covers only this work's own commits and the conflict
+   resolutions, not what others merged.
 2. **Run QA and review in parallel**: one `dev-flow:build-qa` subagent (the checkpoint
    ref, the epic ref, the kata project) and one `dev-flow:build-reviewer` subagent
    (the same plus `base` and `head`). Both write their findings as a comment
@@ -113,7 +126,9 @@ body says what to run and compare.
      (`--parent <epic>`, a body that names the finding, where it is and what
      done means), and make the checkpoint wait for it
      (`kata edit <checkpoint> --blocked-by <fix>`). Findings with one cause
-     share one fix subtask. Its body also asks the worker to find the root
+     share one fix subtask. Record the round as a comment on the checkpoint
+     (`[build] fix round: <refs>`), so a restart does not begin a second one.
+     The fix subtask's body also asks the worker to find the root
      cause, fix the same problem wherever this work's changes repeat it, and
      read the full diff of its fix for anything it broke.
    - **Follow-up:** a real problem of the same kinds in code this work did
@@ -131,11 +146,16 @@ body says what to run and compare.
    verdict: run no other check that touches that state, and put it on
    the user's list with the before and after QA recorded.
 4. **After the fixes** are closed, run one check of the fixes only: a
-   `dev-flow:build-qa` subagent re-running just the checks that failed, and a
+   `dev-flow:build-qa` subagent re-running the checks that failed or were
+   blocked and those the fix commits could affect, and a
    `dev-flow:build-reviewer` subagent looking only at the fix commits against the
    findings they fix. Still failing: the user's list, with what was tried. Do
-   not start a second round of fixes on your own.
-5. **Close the checkpoint**: `kata close <checkpoint> --done --message
+   not start a second round of fixes unless the user asks for one.
+5. **Close the checkpoint** only when every check it names ran and passed, the
+   review ran, and no fix-now finding or finding for the user is open. A
+   `BLOCKED` verdict or a check that still needs approval keeps it open: put
+   it on the user's list. The one exception is the user explicitly accepting
+   what is left; then name it in the close message and in the PR. `kata close <checkpoint> --done --message
    "<what ran, what passed, what was fixed, follow-ups, dropped findings>"
    --commit <head it was checked at>`. Print the checkpoint summary for
    the user in plain words, and comment a short version of it on the ticket.
@@ -149,9 +169,10 @@ wrote down, a fact the design relied on that does not hold. You do not change
 the plan yourself, and you do not work out the new requirement with the user:
 that needs the design's full context, and it would fill yours.
 
-1. Create one issue, `--parent <epic> --label design-change`. Its body says what was
-   found, the evidence, and which subtasks and checkpoints it affects, open or
-   closed.
+1. Create one issue, `--parent <epic> --label design-change`. Its body says
+   what was found, the evidence, and which subtasks and checkpoints it
+   affects, open or closed. Only the design session closes it; never give it
+   to a worker.
 2. Make every open subtask and checkpoint it affects wait for it (`kata edit
    <ref> --blocked-by <design-change>`).
 3. Start the design session. If `ListAgents` shows `design-<KEY>` running,
@@ -182,8 +203,9 @@ conflicts so both sides keep their intent and nothing new is added, update
 anything that must follow the base (lock files, submodules, a migration chain
 the base extended), run the fast checks on the files the merge touched, push,
 and report what conflicted and how it was resolved. If a resolution changes
-how either side behaves, the worker stops before committing and reports; that
-goes on the user's list.
+how either side behaves, the worker runs `git merge --abort` and reports the
+conflict and the options; that goes on the user's list. Once they answer,
+start the merge again with the answer in the prompt.
 
 ## Talking to the user
 
@@ -198,13 +220,15 @@ sense on its own:
   limits require, their own steps (`human` issues), environment problems you
   could not fix. Each item says exactly what they need to do and where. Print
   the whole list whenever it changes, and record it as a `[build]` comment on
-  the epic.
+  the epic. Label every issue on it `waiting-user`, with a comment saying
+  what it waits for, so the loop does not pick it up again; remove the label
+  when the user has answered.
 
 - Plain English, always. Never refer to anything by a code, step label,
   ticket or issue key, area name or number alone: not "C1", "P5", "D7",
-  "ab12". Say what it is: "the subtask that copies the company table to
-  the app database (kata ab12)". A code may follow in parentheses, never replace the
-  words. When you quote the spec or the design, translate their labels. They
+  "ab12". Say what it is: "the subtask that adds input validation to the
+  upload endpoint (kata ab12)". A code may follow in parentheses, never
+  replace the words. When you quote the spec or the design, translate their labels. They
   do not memorize the spec, the design or kata.
 - Never ask them to edit kata: no recording results, commenting, labelling or
   closing issues. They answer you in the session; you write what they said to
@@ -222,14 +246,15 @@ sense on its own:
 - Record each batch you send as one `[build]` comment on the epic, and each
   answer on the subtask it concerns.
 
-**Applying an answer:** comment it on the subtask, remove `needs-review`,
-unassign it, and when you start its worker, put the answer in the prompt.
+**Applying an answer:** comment it on the issue, remove `needs-review` and
+`waiting-user`, unassign it, and when you start its worker, put the answer in the prompt.
 If the answer changes the design, tell that worker to also update the design
 file and `decisions.md` ("Decided: … (date)") in the same commit.
 
 ## Keeping the ticket current
 
-The ticket is where people outside this session follow the work. Write to it
+If the work has no ticket, skip every ticket step in these instructions.
+Otherwise the ticket is where people outside this session follow the work. Write to it
 through the tracker tooling the repo uses (its `CLAUDE.md` says which) at
 these points, not on every subtask:
 
@@ -247,13 +272,14 @@ approves at the end.
 
 ## Environment problems
 
-When a subagent reports that the environment is broken (a service down,
-Docker not responding, a connection that hangs), first run the repo's health
+When a subagent reports that the environment is broken (a service down, a
+connection that hangs), first run the repo's health
 check if the design's `index.md` or the repo's `CLAUDE.md` names one. You may
 fix it yourself when the fix only affects this machine, can be undone, and is
-not forbidden or under approval in the limits: restart Docker Desktop, start
-a stopped local container, restart a local port forward, free disk space by
-removing this work's own build leftovers. Then start the subagent again.
+not forbidden or under approval in the limits: restart a local
+service or container that this work started, or free disk space by removing
+this work's own build leftovers. Never restart anything other projects on the
+machine share. Then start the subagent again.
 Anything else, or a fix that did not work: the user's list, with the exact
 error and what you tried.
 
@@ -268,7 +294,9 @@ and the reason given, and continue with work that does not need it.
 
 When every child of the epic is closed (the last checkpoint included):
 
-1. Open one PR from the branch into the base branch, the way the epic body
+1. If the branch already has an open PR (a relaunch, or changes after its
+   review), use it: update its description and go to step 2. Otherwise open
+   one PR from the branch into the base branch, the way the epic body
    says PRs are opened in this repo. Description: what the work does (from
    the spec), how it is built (from the design's `index.md`), the decisions
    the user made, what each checkpoint verified, the follow-ups, and anything
@@ -284,19 +312,27 @@ When every child of the epic is closed (the last checkpoint included):
 3. Wait for the user's review. Do not merge on your own initiative. The usual
    next step is that the user reviews the PR and then tells you to merge and
    clean up: that instruction is the approval the merge limit asks for, so
-   act on it without asking them to confirm and without arguing that you must
-   not merge. Run the teardown checks first (local and remote branch in
-   step), merge the PR with the same tool that opened it, using the repo's
+   act on it without asking again. First check that the worktree has no
+   uncommitted changes and that the local and remote branch point to the same
+   commit. Then merge the PR with the same tool that opened it, using the repo's
    merge strategy, and note the merge commit sha. If a check fails or the
    merge is refused (conflicts, failing build, missing approval), stop and
-   tell them what blocked it. If they say they merged it themselves, skip to the
-   cleanup.
+   tell them what blocked it. If they say they merged it themselves, confirm on
+   the host that the PR is merged, and that the worktree holds nothing
+   uncommitted or unpushed, then go to the cleanup.
+
+   If the review asks for changes, turn them into subtasks (`--parent
+   <epic>`), plus one new checkpoint blocked by them, and run them through the
+   loop. A change that contradicts the design goes through "When the plan has
+   to change".
 
    Cleanup, after the merge: file the follow-ups they approved the way the repo files tickets,
    searching for an open ticket that already covers each one first (add to
    it instead) and putting follow-ups about the same code into one ticket;
-   release and remove the worktree the way the repo removes worktrees
-   (`ExitWorktree(action="remove")` when the repo's hooks handle teardown);
+   leave the worktree with `ExitWorktree(action="keep")` (it does not remove a
+   worktree entered by path), then remove it the way the repo removes
+   worktrees: its documented command, or what its `WorktreeRemove` hook runs,
+   or else `git worktree remove` without `--force`;
    close the epic with `--done`, a message on what shipped, `--pr <url>` and
    `--commit <merge sha>`. If something cannot be removed, say what and leave
    it.

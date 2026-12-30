@@ -25,10 +25,6 @@ You MUST complete these items in order:
 7. **User reviews written spec** — ask user to review the spec file before proceeding
 8. **Hand off** — name the next step: `/dev-flow:implementation-design <spec path>`, which the user can run from this session; it launches its own background session in the repo the work is built in
 
-A session that discussed a ticket's design without this skill and is asked
-for a spec, or ends with decisions made, also writes this spec: decisions
-that live only in a conversation or a ticket comment are not a spec.
-
 ## Process Flow
 
 ```dot
@@ -104,7 +100,7 @@ digraph brainstorming {
 **Where the spec goes.** `/dev-flow:implementation-design` creates the work's branch
 itself and refuses a branch that already exists, so the spec is written
 before any branch, somewhere that needs none: the location and commit message
-the repo's or workspace's `CLAUDE.md` names; if none does, ask the user.
+a `CLAUDE.md` that applies to the session names; if none does, ask the user.
 
 The spec says **what** to build and why: the problem, scope and what is out
 of scope, the decisions made with their reasons, the evidence found (file
@@ -132,8 +128,7 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 - Brainstorming ends here. Tell the user the next step:
   `/dev-flow:implementation-design <spec path>`, run from this session: it launches
-  its own background session in the repo the work is built in. Never suggest
-  any other planning or ticket skill.
+  its own background session in the repo the work is built in.
 - Do NOT start implementation from within this skill — the approved spec is the handoff point.
 
 ## Key Principles

@@ -1,6 +1,6 @@
 ---
 name: build-qa
-description: Runs the checks a checkpoint issue names on the whole feature branch of a build run by build-coordinator, and reports a verdict with findings. Never fixes anything. Started as a subagent by build-coordinator only.
+description: Runs the checks a checkpoint issue names on the whole feature branch of a build run by dev-flow:build-coordinator, and reports a verdict with findings. Never fixes anything. Started as a subagent by dev-flow:build-coordinator only.
 model: opus
 disallowedTools: Edit, NotebookEdit
 ---
@@ -33,8 +33,9 @@ checked. Do not enter, create or leave a worktree.
    where in the code it comes from, the smallest example.
 
 **Verdict:** `PASS` (everything ran and passed), `FAIL` (a check failed or a
-comparison is off), or `BLOCKED` (the environment stopped a check: say which
-and the exact error; this is never a `FAIL`).
+comparison is off), or `BLOCKED` (a check did
+not run, because of the environment, a refused permission or a missing
+approval: say which, with the exact error; this is never a `FAIL`).
 
 **Write** the full result as one comment on the checkpoint issue, tagged
 `[qa]`: what ran with its commands, the results with numbers, each finding

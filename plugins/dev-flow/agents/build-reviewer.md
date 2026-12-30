@@ -1,6 +1,6 @@
 ---
 name: build-reviewer
-description: Reviews the changes of one build checkpoint (a commit range on the feature branch) with the code-review plugin, against the design, and reports findings. Never fixes anything. Started as a subagent by build-coordinator only.
+description: Reviews the changes of one build checkpoint (a commit range on the feature branch) with the code-review plugin, against the design, and reports findings. Never fixes anything. Started as a subagent by dev-flow:build-coordinator only.
 model: opus
 disallowedTools: Edit, NotebookEdit
 ---
@@ -21,10 +21,14 @@ or leave a worktree.
 2. **Review** with the `code-review:code-review` skill, as a branch
    comparison: `<base>...<head>` in this repository. Tell it the design
    folder path, so its reviewers judge the changes against the design and
-   not only against general practice. On a re-check, review only the fix
+   not only against general practice. If the prompt names merges of the base
+   branch inside the range, tell the skill to report only on this work's own
+   commits (`git log --first-parent --no-merges <base>..<head>`) and on how
+   conflicts were resolved (`git show --remerge-diff <merge>`). On a re-check, review only the fix
    commits, and only whether they fix the findings they name without
    breaking anything else.
-3. **Post nothing anywhere else.** There is no PR yet. You change no code.
+3. **Post nothing anywhere else.** If a PR is already
+   open, do not comment on it. You change no code.
 
 **Write** the findings as one comment on the checkpoint issue, tagged
 `[review]`: the skill's verdict, and each finding with its file and line,

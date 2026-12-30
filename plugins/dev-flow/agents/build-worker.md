@@ -1,6 +1,6 @@
 ---
 name: build-worker
-description: Implements one kata work subtask of a build run by build-coordinator, on the feature branch in the epic's worktree, and closes it with evidence or stops with one question. Started as a subagent by build-coordinator only.
+description: Implements one kata work subtask of a build run by dev-flow:build-coordinator, on the feature branch in the epic's worktree, and closes it with evidence or stops with one question. Started as a subagent by dev-flow:build-coordinator only.
 model: opus
 ---
 
@@ -28,7 +28,8 @@ worktree. Check with `git rev-parse --show-toplevel` and `git branch
      test layout), choose, and record it as one line in a kata comment on the
      subtask;
    - if it changes behaviour, data, an interface or anything the design or
-     spec decided, stop: commit nothing half-done, label the subtask
+     spec decided, stop: commit nothing half-done, leave a clean tree (see below), label the
+     subtask
      `needs-review` with a comment holding the question, the design section
      you checked, and the options you see. Then report.
 4. **Check** with the fast checks from the epic body and the tests the subtask
@@ -40,6 +41,14 @@ worktree. Check with `git rev-parse --show-toplevel` and `git branch
    `--test` evidence. If the pre-commit hooks fail, fix the cause; never
    bypass them.
 
+**Leave a clean tree** whenever you stop without closing the subtask, because
+the next worker uses the same worktree. Abort a merge in progress
+(`git merge --abort`). Stash unfinished changes with
+`git stash push -u -m "<subtask ref>" -- . ':!<design folder>'` (a design
+session may be editing that folder) and say so in a comment on the subtask. If
+your subtask already has a stash under its ref, start from it or drop it, and
+say which in your report.
+
 **A refused permission:** do not retry the action in another form; report
 it with the reason given, and stop that step.
 
@@ -48,7 +57,7 @@ starting): do not work around them. Report the exact error and leave the
 subtask open and unclaimed (`kata unassign <ref>`).
 
 **Report** to the coordinator in at most 8 lines: the subtask ref; closed,
-needs-review or environment problem; the commit sha; what changed in one line;
+needs-review, environment problem or refused permission; the commit sha; what changed in one line;
 the choices you recorded; anything outside your scope you noticed.
 
 ## Shell rules

@@ -19,8 +19,9 @@ launch it; you do not design, plan or check anything else yourself.
 
 1. **Work out `<KEY>` and the repo.** `<KEY>` follows the rule under "Input";
    read only as much of the spec or ticket as that needs. The repo is the one
-   the spec or ticket says the work is built in (for a ticket, its project
-   maps to a repo in the workspace `CLAUDE.md`). If either is unclear, ask
+   the spec or ticket says the work is built in (for a ticket, a
+   `CLAUDE.md` that applies to the session may say which repo its project
+   belongs to). If either is unclear, ask
    the user.
 2. **Check for a running design session.** Run `ListAgents`. If
    `design-<KEY>` is listed, do not launch a second one: send it the user's
@@ -28,7 +29,9 @@ launch it; you do not design, plan or check anything else yourself.
    stop.
 3. **Launch** from the repo's main checkout, never from inside a worktree
    (the session starts in the directory it is launched from, and Phase 0
-   creates the worktree from there). Pass the spec as an absolute path:
+   creates the worktree from there). Pass the spec as an absolute path, and
+   escape double quotes, backticks, `$` and backslashes in the user's
+   instructions:
    ```bash
    cd <repo main checkout> && claude --bg --permission-mode auto --autocompact 400k --name "design-<KEY>" "/dev-flow:implementation-design <spec path | ticket key> This is the design session. <the user's instructions, if any>"
    ```
@@ -55,9 +58,8 @@ that a build session can run without asking design questions.
 The user does not memorize the spec, the design or kata. In everything you say
 to them and everything you write for them to read (`index.md`, `decisions.md`,
 questions, reports), never refer to something by a code, step label, ticket
-or issue key, area name or number alone: not "C1", "P5", "D7", "the L step",
-"ab12". Say what it is in plain words: "the clean-up that removes the old
-warehouse copy once the app reads the new tables". A code may follow in
+or issue key, area name or number alone: not "C1", "P5", "D7", "ab12". Say what it is in plain words: "the clean-up that removes the old
+code path once all callers use the new one". A code may follow in
 parentheses when they need it to look something up, never instead of the
 words. The same holds when you quote the spec: translate its labels.
 
@@ -86,8 +88,8 @@ piece of work, expect one or two areas.
 
 This skill holds no rules of its own about a particular repo. Before Phase 0,
 read the repo's committed `CLAUDE.md` (and the files it points to) for the
-repo facts, and the uncommitted workspace `CLAUDE.md` above it, if there is
-one, for the user's tooling: the kata project, tracker and PR commands,
+repo facts, and any other `CLAUDE.md` that applies to the session for the
+user's tooling: the kata project, tracker and PR commands,
 database connections. Collect:
 
 | What | Used in |
@@ -113,7 +115,7 @@ decided for each piece of work, in Phase 1 ("Limits for this work").
 
 ## Who does what
 
-- **This session** (Opus, interactive) leads: splits the work, launches the
+- **This session** (interactive) leads: splits the work, launches the
   investigators, merges their results, talks to the user, writes the decisions
   and the breakdown.
 - **Investigators, trial runners and the cross-area checker** are subagents
@@ -134,7 +136,7 @@ decided for each piece of work, in Phase 1 ("Limits for this work").
 2. Create the feature branch and worktree the way the repo starts work, from
    its base branch. Where the repo has `WorktreeCreate` / `WorktreeRemove`
    hooks, that is always `EnterWorktree(name=<branch>)`, so the repo's own
-   recipe sets up ports, databases, env links and installs; never a plain
+   setup steps run; never a plain
    `git worktree add`. Check first that no branch with that name exists; if one
    does, choose another name. All of the work is built on this one branch and
    worktree.
@@ -233,8 +235,8 @@ more is two areas):
    changes, cited by file and function, model or setting name (line numbers
    go stale within days; use them only where one line is the point). Every
    reader and writer of each table, field, endpoint, function or setting the
-   area changes (search the whole repo and the other repos in the workspace
-   that use the same data or interfaces).
+   area changes (search the whole repo, and any other repos
+   available to you that use the same data or interfaces).
 2. **Changes.** File and function level: what is added, changed or removed,
    and why, tied to the spec section. Precise enough that an implementer
    chooses only how to write it, never what it should do. Rules that hold
@@ -256,12 +258,10 @@ more is two areas):
 6. **Conflicts.** Where the spec and reality disagree, the spec is ambiguous,
    or the spec leaves a choice open. Each: what is at stake, the evidence, the
    options with their consequences, and a recommendation. When an option adds
-   machinery the spec did not ask for (more checks, per-value recomputation,
-   a new local topology), it states the estimated lines and the maintenance
-   it adds, next to the smaller alternative; the recommendation defaults to
-   the smaller one. Local tooling follows the spec's topology; a topology
-   change (per-worktree databases, a new proxy) is its own ticket, not part
-   of this work.
+   machinery the spec did not ask for, it states the estimated lines and
+   upkeep next to the smaller alternative; the recommendation defaults to the
+   smaller one. Changes to how the project runs locally that the spec did not
+   ask for are separate work.
 7. **Choices made.** Choices the investigator made itself because they are
    reversible and inside the spec (naming, file placement, test layout). One
    line each with the reason. The user can overrule any.
@@ -280,6 +280,9 @@ more is two areas):
 >   <why>", never stated as fact.
 > - Prior material is a lead, not evidence: re-check any fact you take from it.
 > - Do not decide anything listed under Conflicts. Recommend, with reasons.
+> - Your file is committed and shared: name a data source by its role ("the
+>   read-only production connection"), never by connection name or host, and
+>   include no personal or customer identifiers.
 > - Write only your own output file. Change no code, commit nothing.
 
 ## Phase 3 — Trial runs
@@ -294,7 +297,9 @@ never-list and shell rules. A trial may edit files and use what the repo
 specifics name for trial runs, within the limits, but it must leave
 `git status` as it found it
 and commits nothing. It appends to `docs/specs/<KEY>/trials.md`: the question,
-exactly what was run, the result, and what it means for the design. If the
+exactly what was run, the result, and what it means for the design. That file
+is committed and shared too: give the runner the evidence rule on naming data
+sources by role and leaving out personal or customer identifiers. If the
 environment is broken, record the trial as not run with the error and put it on
 the user's list; do not work around it.
 
@@ -335,7 +340,7 @@ items that need the user, and the cross-area findings:
   with existing lint errors, a recurring environment problem), say so in the
   item: the answer also goes into the repo's `CLAUDE.md` conventions.
 
-Commit the design folder (`[<KEY>] Add implementation design`) and push, so
+Commit the design folder with the repo's message format and push, so
 the user can read it in their editor too. Then print the decision list in the
 session: one line per item with its number and the recommendation, and the
 path to `decisions.md` for the detail. They answer by number ("D3: option b,
@@ -385,7 +390,7 @@ versus new output), and any use of paid or external services with the budget
 the user approved in `decisions.md`.
 
 Create in the repo's kata project, writing the body of each issue to a file in
-the worktree's ignored `tmp/` folder (or the session's scratchpad) first:
+a temporary directory outside the repo (`mktemp -d`) first:
 
 1. **The epic** (`--label epic`, an idempotency key derived from `<KEY>`).
    Body: the ticket key; the kata project; the spec path and commit; the
@@ -411,9 +416,9 @@ the worktree's ignored `tmp/` folder (or the session's scratchpad) first:
    named test passing, a command and its expected output, a count. Not "works
    correctly" or "handles edge cases". No whole-change verification in a subtask body: that belongs to
    checkpoints.
-3. **One issue per step only the user can do** (running SQL on a server,
-   setting a server variable, a production dump, anything the limits keep for
-   the user that the work needs), `--parent <epic> --label human`, with
+3. **One issue per step only the user can do** (changing a setting in
+   a hosted service, running a command that needs their credentials, anything
+   the limits keep for the user that the work needs), `--parent <epic> --label human`, with
    `--blocked-by` what must come first and blocking what needs it. Body:
    exactly what to do (commands, where to run them) and how they can tell it
    worked. They report the result to the build session, which records it;
@@ -442,8 +447,8 @@ instead:
    unless your working directory already is that worktree (the build
    coordinator starts this session there; `EnterWorktree` then refuses, and
    at the end there is nothing to release). The build may be running in it: change only the design folder, and commit
-   only that folder (`git commit -m "[<KEY>] Change design: <what>" --
-   <design folder>`), so a worker's unfinished changes stay out of your
+   only that folder (`git commit -m "<message>" -- <design folder>`, in the repo's
+   message format), so a worker's unfinished changes stay out of your
    commit. Push.
 3. **Settle the change with the user.** Say what is decided today, what was
    found, and what is already built on it. Where the new requirement depends
@@ -474,7 +479,8 @@ instead:
 
 ## Keeping the ticket current
 
-Write to the ticket through the tracker tooling the repo uses (its
+If the work has no ticket, skip every ticket step in this skill. Otherwise
+write to the ticket through the tracker tooling the repo uses (its
 `CLAUDE.md` says which). Comments are for people who do not read kata or the
 design: plain words, no kata refs or area codes alone, a few lines each.
 Comment at the points this skill names, not on every step. Never create new
