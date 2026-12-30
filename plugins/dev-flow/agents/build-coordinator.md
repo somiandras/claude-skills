@@ -71,8 +71,9 @@ Repeat until every child of the epic is closed:
    dev-flow:build-worker`; for a subtask labelled `model:sonnet` pass `model: sonnet`,
    otherwise leave the model to the agent definition). First check that
    `git status --short` shows nothing outside the design folder (a design
-   session may be editing that one); stash leftovers from a worker that died
-   the way `dev-flow:build-worker` does:
+   session may be editing that one). Otherwise a worker died: abort a merge in
+   progress (`git merge --abort`), then stash its leftovers the way
+   `dev-flow:build-worker` does:
    `git stash push -u -m "<subtask ref>" -- . ':!<design folder>'`, with a
    comment on its subtask. Prompt: the subtask
    ref, the epic ref, the kata project. Any extra context you have for it
@@ -105,7 +106,7 @@ Repeat until every child of the epic is closed:
 ## Checkpoints
 
 A checkpoint issue becomes ready when every subtask it covers is closed. Its
-body says what to run and compare. If it already has a `[build] fix round`
+body says what to run and compare. If it already has a `[build] checked at`
 comment, its first check is done: go to step 4.
 
 1. **Range.** The base is the commit the previous checkpoint was closed with
@@ -126,9 +127,7 @@ comment, its first check is done: go to step 4.
      (`--parent <epic>`, a body that names the finding, where it is and what
      done means), and make the checkpoint wait for it
      (`kata edit <checkpoint> --blocked-by <fix>`). Findings with one cause
-     share one fix subtask. Record the round as a comment on the checkpoint
-     (`[build] fix round: <refs>`), so a restart does not begin a second one.
-     The fix subtask's body also asks the worker to find the root
+     share one fix subtask. The fix subtask's body also asks the worker to find the root
      cause, fix the same problem wherever this work's changes repeat it, and
      read the full diff of its fix for anything it broke.
    - **Follow-up:** a real problem of the same kinds in code this work did
@@ -145,19 +144,36 @@ comment, its first check is done: go to step 4.
    was not left as it found it, treat the checkpoint as blocked whatever its
    verdict: run no other check that touches that state, and put it on
    the user's list with the before and after QA recorded.
-4. **After the fixes** are closed, run one check of the fixes only: a
-   `dev-flow:build-qa` subagent re-running the checks that failed or were
-   blocked and those the fix commits could affect, and a
-   `dev-flow:build-reviewer` subagent looking only at the fix commits against the
-   findings they fix. Still failing: the user's list, with what was tried. Do
-   not start a second round of fixes unless the user asks for one.
+
+   Then comment on the checkpoint `[build] checked at <head>; fix round:
+   <refs, or none>`, so that a later pass or a restart knows what was covered
+   and does not repeat it. If nothing needs a fix or the user, go to step 5.
+4. **After the fixes are closed or the user has answered**, compare the branch
+   head with the last `[build] checked at` comment:
+   - **Nothing but the listed fixes since then:** one `dev-flow:build-qa`
+     subagent re-runs the checks that failed or were blocked and those the fix
+     commits could affect, and one `dev-flow:build-reviewer` subagent looks
+     only at the fix commits against the findings they fix. Skip what the user
+     accepted as it is, and skip the review if there are no fix commits and
+     the first review ran.
+   - **Other commits too** (subtasks built while the checkpoint waited, a merge
+     of the base branch): run the full QA, and review everything from that
+     head to the current one, as in step 2. Sort findings in work that was not
+     reviewed before as in step 3; they may get a fix round of their own.
+
+   Record the new head in a new `[build] checked at` comment. A finding that
+   its fix did not solve goes on the user's list, with what was tried: no
+   second round of fixes for the same finding unless the user asks for one.
 5. **Close the checkpoint** only when every check it names ran and passed, the
    review ran, and no fix-now finding or finding for the user is open. A
-   `BLOCKED` verdict or a check that still needs approval keeps it open: put
-   it on the user's list. The one exception is the user explicitly accepting
+   checkpoint that cannot close and is not waiting for a fix subtask (a
+   `BLOCKED` verdict, a check that needs approval, a failure sorted as a
+   follow-up) goes on the user's list. The one exception is the user explicitly accepting
    what is left; then name it in the close message and in the PR. `kata close <checkpoint> --done --message
    "<what ran, what passed, what was fixed, follow-ups, dropped findings>"
-   --commit <head it was checked at>`. Print the checkpoint summary for
+   --commit <head>`, where the head is the one in its last `[build] checked at`
+   comment, even if the branch has moved on: the next checkpoint's range
+   starts there. Print the checkpoint summary for
    the user in plain words, and comment a short version of it on the ticket.
 
 ## When the plan has to change
@@ -205,7 +221,10 @@ the base extended), run the fast checks on the files the merge touched, push,
 and report what conflicted and how it was resolved. If a resolution changes
 how either side behaves, the worker runs `git merge --abort` and reports the
 conflict and the options; that goes on the user's list. Once they answer,
-start the merge again with the answer in the prompt.
+start the merge again with the answer in the prompt. If this was the merge
+before the last checkpoint, record the question on that checkpoint and keep it
+labelled `waiting-user` until the merge is done, so it does not run on a
+branch that is behind.
 
 ## Talking to the user
 
@@ -312,17 +331,18 @@ When every child of the epic is closed (the last checkpoint included):
 3. Wait for the user's review. Do not merge on your own initiative. The usual
    next step is that the user reviews the PR and then tells you to merge and
    clean up: that instruction is the approval the merge limit asks for, so
-   act on it without asking again. First check that the worktree has no
-   uncommitted changes and that the local and remote branch point to the same
+   act on it without asking again. First run `git fetch`, then check that the
+   worktree has no uncommitted changes and that the local and remote branch point to the same
    commit. Then merge the PR with the same tool that opened it, using the repo's
    merge strategy, and note the merge commit sha. If a check fails or the
    merge is refused (conflicts, failing build, missing approval), stop and
-   tell them what blocked it. If they say they merged it themselves, confirm on
-   the host that the PR is merged, and that the worktree holds nothing
+   tell them what blocked it. If they say they merged it themselves, run
+   `git fetch` and confirm on the host that the PR is merged, and that the worktree holds nothing
    uncommitted or unpushed, then go to the cleanup.
 
    If the review asks for changes, turn them into subtasks (`--parent
-   <epic>`), plus one new checkpoint blocked by them, and run them through the
+   <epic>`), plus one new checkpoint blocked by them, which repeats the last
+   checkpoint's checks and adds any the changes need, and run them through the
    loop. A change that contradicts the design goes through "When the plan has
    to change".
 
