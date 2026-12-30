@@ -32,7 +32,7 @@ PROBE_IMAGE=${DOCKER_GUARD_PROBE_IMAGE:-postgres:18}
 ensure_probe() {
   if [ -z "$(docker ps -q --filter "name=^${PROBE}\$")" ]; then
     out=$(docker rm -f "$PROBE" 2>&1)
-    out=$(docker run -d --name "$PROBE" --privileged --pid=host --entrypoint sleep "$PROBE_IMAGE" infinity)
+    out=$(docker run -d --name "$PROBE" --pid=host --entrypoint sleep "$PROBE_IMAGE" infinity)
   fi
 }
 
