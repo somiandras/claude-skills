@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository purpose
 
-Personal Claude Code plugin marketplace. Distributes plugins via the Claude Code marketplace mechanism so the same versions run locally and in CI (GitHub Actions, Bitbucket Pipelines). The `plugins/` tree is pure markdown + JSON manifests consumed by the harness — no build, no tests, no runtime.
+Personal Claude Code plugin marketplace. Distributes plugins via the Claude Code marketplace mechanism so the same versions run locally and in CI (GitHub Actions, Bitbucket Pipelines). The `plugins/` tree is markdown + JSON manifests consumed by the harness, plus the shell scripts of `docker-guard` — no build, no tests.
 
-The `tools/` tree is separate: standalone CLIs (Python `uv` projects) that some skills depend on at runtime. They are **not** distributed via the marketplace — a skill declares its tool as a dependency and the tool is installed independently (`uv tool install tools/<name>`). The marketplace only scans `plugins/`, so this keeps the plugin distribution markdown-pure.
+The `tools/` tree is separate: standalone CLIs (Python `uv` projects) that some skills depend on at runtime. They are **not** distributed via the marketplace — a skill declares its tool as a dependency and the tool is installed independently (`uv tool install tools/<name>`). The marketplace only scans `plugins/`, so this keeps the plugin distribution free of packages to build.
 
 ## Architecture
 
@@ -37,6 +37,7 @@ This repo uses **kata** for issue tracking. The workspace is bound via the commi
 - The orchestrator runs reviewers strictly in parallel via a single message with multiple Agent tool calls. Never make this sequential.
 - `dev-flow` stays repo-agnostic: no personal names, absolute paths or repo-specific commands. Its skills read those from the target repo's `CLAUDE.md`. kata is a stated requirement.
 - References between a plugin's own skills and agents use the plugin prefix (`/dev-flow:start-build`, `dev-flow:build-worker`), including in `claude --bg` commands.
+- `docker-guard` holds no personal names, paths, ticket prefixes or repo names: they are `userConfig` options in its `plugin.json`, which the agent passes to its scripts as environment variables.
 - When a workflow needs to write multi-line content (PR comments, etc.), write to a temp file and pass via `--content-file`. Never use heredocs (`$(cat <<'EOF' ...)`) — they trigger security approval prompts in the harness.
 
 ## Local install / update

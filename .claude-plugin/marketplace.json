@@ -27,6 +27,13 @@
       "version": "0.1.0",
       "source": "./plugins/dev-flow",
       "category": "productivity"
+    },
+    {
+      "name": "docker-guard",
+      "description": "Launch a background session that coordinates the Docker Desktop work of parallel Claude sessions on one Mac: it decides which builds, stack-ups and test runs go now, diagnoses stalls, and keeps the Docker disk free.",
+      "version": "0.1.0",
+      "source": "./plugins/docker-guard",
+      "category": "productivity"
     }
   ]
 }
