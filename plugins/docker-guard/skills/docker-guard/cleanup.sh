@@ -57,10 +57,21 @@ for repo in ${repos[@]+"${repos[@]}"}; do
         present=""
         [ -d "$value" ] || continue
         present=1
+        tree=$value
         names="$names $(basename "$value" | lower)"
         live="$live $(basename "$value" | lower | grep -oE "$KEY" | tr '\n' ' ')"
         ;;
       branch) [ -z "$present" ] || live="$live $(printf '%s' "$value" | lower | grep -oE "$KEY" | tr '\n' ' ')" ;;
+      detached)
+        # A rebase or bisect detaches HEAD; git keeps the branch name in a file.
+        [ -n "$present" ] || continue
+        gitdir=$(git -C "$tree" rev-parse --absolute-git-dir) || fail "cannot read the worktree $tree"
+        for f in rebase-merge/head-name rebase-apply/head-name BISECT_START; do
+          [ -f "$gitdir/$f" ] || continue
+          head=$(cat "$gitdir/$f") || fail "cannot read $gitdir/$f"
+          live="$live $(printf '%s' "$head" | lower | grep -oE "$KEY" | tr '\n' ' ')"
+        done
+        ;;
     esac
   done <<< "$out"
 done
@@ -69,7 +80,7 @@ for repo in ${required//,/ }; do
   case "$names " in *" $repo "*) ;; *) fail "repo $repo not found in $ROOT" ;; esac
 done
 
-containers=$(docker ps -a --format '{{.ID}}|{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.project.working_dir"}}') || fail "docker ps failed"
+containers=$(docker ps -a --format '{{.Names}}|{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.project.working_dir"}}') || fail "docker ps failed"
 volumes=$(docker volume ls --filter label=com.docker.compose.project --format '{{.Name}}|{{.Label "com.docker.compose.project"}}') || fail "docker volume ls failed"
 images=$(docker images --format '{{.Repository}}:{{.Tag}}') || fail "docker images failed"
 unused=$(docker volume ls -q --filter dangling=true) || fail "docker volume ls failed"
@@ -83,7 +94,7 @@ done <<< "$containers"
 stale() {
   local key
   [ -n "$KEY" ] || return 1
-  key=$(printf '%s' "$1" | grep -oE "^$KEY([^0-9]|\$)" | grep -oE "^$KEY") || return 1
+  key=$(printf '%s' "$1" | grep -oE "^$KEY") || return 1
   case " $(printf '%s' "$live" | tr '\n' ' ') " in *" $key "*) return 1 ;; esac
 }
 
@@ -91,8 +102,8 @@ old_containers=()
 old_volumes=()
 old_images=()
 unknown=()
-while IFS='|' read -r id proj _; do
-  if stale "$proj"; then old_containers+=("$id"); fi
+while IFS='|' read -r name proj _; do
+  if stale "$proj"; then old_containers+=("$name"); fi
 done <<< "$containers"
 while IFS='|' read -r name proj; do
   [ -n "$name" ] || continue
@@ -120,7 +131,7 @@ show "images of removed worktrees" "${#old_images[@]}" ${old_images[@]+"${old_im
 show "unnamed unused volumes" "$unnamed"
 show "unknown volumes, kept" "${#unknown[@]}" ${unknown[@]+"${unknown[@]}"}
 if [ "$mode" != --apply ]; then
-  echo "nothing removed; run with --apply to remove"
+  echo "nothing removed; --apply removes these except the unknown volumes, plus untagged images older than a day and build cache unused for a week"
   exit 0
 fi
 

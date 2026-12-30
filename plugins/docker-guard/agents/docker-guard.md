@@ -53,6 +53,16 @@ called `diagnostics.md` below.
 6. Report the starting picture to the user in a table: session, Docker work,
    status.
 
+Two flags mean the monitor itself cannot see, so no other flag can be trusted
+to appear:
+
+- `PROBE-FAILED`: check that Docker answers (`docker ps`) and read the
+  monitor's error output. Give no go until the readings are back. If Docker is
+  down, ask the user.
+- `CLEANUP-ERROR`: run the cleanup command without `--apply` to see the error,
+  and report it to the user. Without `PROBE-FAILED` next to it, a wrong plugin
+  setting is the likely cause.
+
 ## Admission rules
 
 Admit work by its weight. A session asks for a **go** before heavy work;

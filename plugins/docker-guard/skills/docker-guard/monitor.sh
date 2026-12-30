@@ -9,8 +9,15 @@
 # Desktop's own proxy logged in the previous full minute, and free space on the
 # Docker disk (LOW-DISK below 15 GB). Every 10 minutes: how many stale items
 # cleanup.sh would remove (CLEANUP-DUE from 10).
+# PROBE-FAILED: CPU pressure or free space could not be read, so LOW-DISK and
+# HIGH-CPU-PRESSURE cannot be raised. CLEANUP-ERROR: cleanup.sh failed, so
+# CLEANUP-DUE cannot be raised. The errors themselves go to stderr.
 #
-# Set the environment variables cleanup.sh documents for this script too.
+# Environment: the variables cleanup.sh documents, and
+#   DOCKER_GUARD_PROBE_IMAGE  image of the health probe, default postgres:18.
+#                             Needs sh, sleep, head and df; diagnostics.md also
+#                             uses top and free (procps). Docker pulls the
+#                             image if it is not present.
 #
 # The health probe is one long-lived container read with `docker exec`.
 # A container per sample would itself load Docker Desktop: every container
@@ -25,7 +32,7 @@ PROBE_IMAGE=${DOCKER_GUARD_PROBE_IMAGE:-postgres:18}
 ensure_probe() {
   if [ -z "$(docker ps -q --filter "name=^${PROBE}\$")" ]; then
     out=$(docker rm -f "$PROBE" 2>&1)
-    out=$(docker run -d --name "$PROBE" --privileged --pid=host --entrypoint sleep "$PROBE_IMAGE" infinity 2>&1)
+    out=$(docker run -d --name "$PROBE" --privileged --pid=host --entrypoint sleep "$PROBE_IMAGE" infinity)
   fi
 }
 
@@ -41,7 +48,9 @@ disk=unknown
 stale=unknown
 while true; do
   compose=$(cwd_names 'docker compos[e].*( up| build| run)')
-  builds=$(pgrep -f 'docker buil[d] |buildx (buil[d]|bak[e])' | wc -l | tr -d ' ')
+  # Every build runs one docker-buildx process; the docker or docker compose
+  # command that started it stays alive too and must not be counted.
+  builds=$(pgrep -f 'docker-buildx (buildx )?(buil[d]|bak[e])' | wc -l | tr -d ' ')
   tc=$(docker ps -q --filter label=org.testcontainers.lang | wc -l | tr -d ' ')
   tcs=$(docker ps --filter label=org.testcontainers.lang --format '{{.Label "org.testcontainers.session-id"}}' | sort -u | grep -c .)
 
@@ -56,12 +65,15 @@ while true; do
     d=$(docker exec "$PROBE" df -m / | awk 'NR == 2 { print int($4 / 1024) }')
     disk=${d:-unknown}
     m=$(date -u -v-1M +%Y-%m-%dT%H:%M)
-    stats=$(grep "^\[$m" "$LOG" | grep -c '/stats')
+    # Right after a rotation, part of that minute is in the previous file.
+    stats=$(grep -hs "^\[$m" "$LOG.0" "$LOG" | grep -c '/stats')
   fi
-  if [ $((n % 30)) -eq 0 ]; then
+  if [ $((n % 30)) -eq 0 ] || { [ "$stale" = unknown ] && [ $((n % 3)) -eq 0 ]; }; then
     c=$("$(dirname "$0")/cleanup.sh" --count)
     stale=${c:-unknown}
   fi
+  { [ "$cpu" = unknown ] || [ "$disk" = unknown ]; } && flags="$flags PROBE-FAILED"
+  [ "$stale" = unknown ] && flags="$flags CLEANUP-ERROR"
   [ "$disk" != unknown ] && [ "$disk" -lt 15 ] && flags="$flags LOW-DISK"
   [ "$stale" != unknown ] && [ "$stale" -ge 10 ] && flags="$flags CLEANUP-DUE"
   [ "$cpu" != unknown ] && [ "$cpu" -ge 50 ] && flags="$flags HIGH-CPU-PRESSURE"
