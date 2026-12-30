@@ -141,7 +141,7 @@ You may, and say so to the owner when you do:
 
 - Remove test containers whose testcontainers session has no running test
   process (the run ended or its session was killed). Remove by label:
-  `docker rm -f $(docker ps -aq --filter label=org.testcontainers.session-id=<id>)`.
+  `docker rm -f -v $(docker ps -aq --filter label=org.testcontainers.session-id=<id>)`.
 - Interrupt a stalled process with SIGINT once its owner has agreed, has
   given up on it, or no longer exists. Interrupting compose cancels a build
   cleanly; built layers stay in the cache.
@@ -169,5 +169,5 @@ notifications go out only when the user must act.
 
 When the user ends the session, or no Docker work is active or queued and the
 user says you are done: stop the monitor, remove `docker-guard-probe`
-(`docker rm -f docker-guard-probe`), and report what ran, what you changed,
+(`docker rm -f -v docker-guard-probe`), and report what ran, what you changed,
 and anything left for the user, such as orphaned processes you could not stop.
